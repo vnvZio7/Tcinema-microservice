@@ -1,0 +1,7 @@
+tunnel: 105de79f-87cb-4ac6-a386-2d6bfd164836
+credentials-file: /etc/cloudflared/105de79f-87cb-4ac6-a386-2d6bfd164836.json
+
+ingress:
+  - hostname: tcinema.gt.tc
+    service: http://api-gateway:8080
+  - service: http_status:404

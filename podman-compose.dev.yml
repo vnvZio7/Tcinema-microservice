@@ -1,0 +1,211 @@
+services:
+  # frontend-microservice:
+  #   build:
+  #     context: ./frontend-microservice
+  #     dockerfile: Containerfile
+  #     target: dev
+  #   container_name: tcinema-frontend-microservice
+  #   image: tcinema-frontend-microservice
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - NODE_ENV=development
+  #     - CHOKIDAR_USEPOLLING=true # fix hot reload trong Docker (Linux)
+  #   volumes:
+  #     - ./frontend-microservice:/app:Z
+  #     - frontend-microservice:/app/node_modules
+  #   command: npm run dev
+  #   restart: unless-stopped
+  #   networks:
+  #     - frontend-net
+  #   depends_on:
+  #     - mysql
+  #     - mongo
+
+  snack-service:
+    build:
+      context: ./snack-service
+      dockerfile: Containerfile
+      target: dev
+    container_name: tcinema-snack-service
+    image: tcinema-snack-service
+    expose:
+      - "8085"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./snack-service:/app:Z
+      - snack-service:/app/node_modules
+    networks:
+      - cinema-net
+      - backend-net
+    depends_on:
+      - mysql
+    restart: unless-stopped
+
+  cinema-service:
+    build:
+      context: ./cinema-service
+      dockerfile: Containerfile
+      target: dev
+    container_name: tcinema-cinema-service
+    image: tcinema-cinema-service
+    expose:
+      - "8081"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./cinema-service:/app:Z
+      - cinema-service:/app/node_modules
+    networks:
+      - cinema-net
+      - backend-net
+    depends_on:
+      - mysql
+      - mongo
+    restart: unless-stopped
+
+  movie-service:
+    build:
+      context: ./movie-service
+      dockerfile: Containerfile
+      target: dev
+    container_name: tcinema-movie-service
+    image: tcinema-movie-service
+    expose:
+      - "8082"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./movie-service:/app:Z
+      - movie-service:/app/node_modules
+    networks:
+      - cinema-net
+      - backend-net
+    depends_on:
+      - mysql
+      - mongo
+    restart: unless-stopped
+
+  booking-service:
+    build:
+      context: ./booking-service
+      dockerfile: Containerfile
+      target: dev
+    container_name: tcinema-booking-service
+    image: tcinema-booking-service
+    expose:
+      - "8083"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./booking-service:/app:Z
+      - booking-service:/app/node_modules
+    networks:
+      - cinema-net
+      - backend-net
+    depends_on:
+      - mysql
+      - mongo
+    restart: unless-stopped
+
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: Containerfile
+      target: dev
+    container_name: tcinema-user-service
+    image: tcinema-user-service
+    expose:
+      - "8084"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./user-service:/app:Z
+      - user-service:/app/node_modules
+    networks:
+      - cinema-net
+      - backend-net
+    depends_on:
+      - mysql
+      - mongo
+    restart: unless-stopped
+
+  payment-service:
+    build:
+      context: ./payment-service
+      dockerfile: Containerfile
+      target: dev
+    container_name: tcinema-payment-service
+    image: tcinema-payment-service
+    expose:
+      - "8086"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./payment-service:/app:Z
+      - payment-service:/app/node_modules
+    networks:
+      - backend-net
+    restart: unless-stopped
+
+  email-service:
+    build:
+      context: ./email-service
+      dockerfile: Containerfile
+      target: dev
+    container_name: tcinema-email-service
+    image: tcinema-email-service
+    expose:
+      - "8088"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./email-service:/app:Z
+      - email-service:/app/node_modules
+    networks:
+      - backend-net
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Containerfile
+      target: dev
+    container_name: tcinema-api-gateway
+    image: tcinema-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./api-gateway:/app:Z
+      - api-gateway:/app/node_modules
+    networks:
+      - backend-net
+      - cloudflared-net
+    depends_on:
+      - snack-service
+      - cinema-service
+      - movie-service
+      - booking-service
+      - user-service
+      - payment-service
+      - email-service
+    restart: unless-stopped
+
+volumes:
+  snack-service:
+  cinema-service:
+  movie-service:
+  booking-service:
+  user-service:
+  payment-service:
+  email-service:
+  api-gateway:
+
+networks:
+  backend-net:
+    driver: bridge
+  cloudflared-net:
+    driver: bridge

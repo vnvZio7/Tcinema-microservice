@@ -1,0 +1,42 @@
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: tcinema-mongo
+    expose:
+      - "27017"
+    volumes:
+      - kltn-k8s_mongo-data:/data/db
+      - kltn-k8s_mongo-config:/data/configdb
+    command: ["mongod", "--quiet", "--logpath", "/dev/null"]
+    networks:
+      - cinema-net
+  mysql:
+    # image: vnvzio7/tcinema-mysql:latest
+    container_name: tcinema-mysql
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: Tcinema
+    expose:
+      - "3306"
+    command:
+      [
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci",
+      ]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - cinema-net
+# volumes:
+#   mongo-data:
+#   mongo-config:
+volumes:
+  mysql-data:
+  kltn-k8s_mongo-data:
+    external: true
+  kltn-k8s_mongo-config:
+    external: true
+networks:
+  cinema-net:
+    driver: bridge
